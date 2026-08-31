@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.specs/
+*.log
+.DS_Store
+.vscode/
+.idea/
+.solomap-registry.json
+.env
+.env.*
+.qoder/mcp.json
+.qoder/skills/
+.solomap/

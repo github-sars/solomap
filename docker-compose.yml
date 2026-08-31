@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  solomap-board:
+    build: .
+    image: solomap-board:latest
+    container_name: solomap-board
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    environment:
+      PORT: 4321
+      HOST: 0.0.0.0
+      # 端口映射到宿主机后等于对局域网开放写接口，生产环境请启用访问令牌：
+      # SOLOMAP_TOKEN: ${SOLOMAP_TOKEN:-}
+      # 多项目根目录，每个子目录是一个独立项目
+      PROJECT: /workspace
+    volumes:
+      # 多项目根目录，每个项目在 /workspace/<name>/.solomap/ 下
+      - ${WORKSPACE_ROOT:-./workspace}:/workspace
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:4321/api/projects"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

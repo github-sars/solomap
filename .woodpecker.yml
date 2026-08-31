@@ -1,0 +1,23 @@
+# Woodpecker CI：推送/PR/手动触发时执行完整校验
+# 与本地命令一一对应：lint → tsc → 后端+前端测试 → 构建
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  verify:
+    image: node:22-alpine
+    commands:
+      # 依赖安装（与 Dockerfile 一致的 legacy-peer-deps）
+      - npm ci --legacy-peer-deps
+      # 生成前后端共享常量（prebuild 钩子之外的显式保障）
+      - npm run gen
+      # docs 层机械校验（B1 ADR 一致性 / B2 术语禁用词 / B3 Spec 引用闭合）
+      # 试点期 warning 模式：脚本退出码恒 0，不阻断 CI；误报调优完成后改 --strict 转正
+      - npm run verify:docs
+      # 静态检查
+      - npm run lint
+      - npx tsc --noEmit
+      # 后端 node:test（148 例）+ 前端 vitest（5 例）
+      - npm test
+      # 生产构建验证
+      - npm run build
